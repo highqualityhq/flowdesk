@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { app, systemPreferences } from 'electron'
 import { initDatabase } from './db/database'
 import { Repos } from './db/repos'
 import { SettingsService } from './services/settings'
@@ -79,9 +79,16 @@ async function main(): Promise<void> {
 
   hotkey.start()
 
-  // open settings on first run (or when core pieces are missing) so setup is guided
+  // open settings whenever something still needs setup (first run, missing
+  // model/binary, or permissions not yet granted) so the checklist guides the user
   const status = { binary: asr.resolveBinary(), model: models.whisperModelExists() }
-  if (!status.binary || !status.model) windows.openSettings()
+  if (!status.binary || !status.model || !hotkey.isActive()) {
+    windows.openSettings()
+    if (process.platform === 'darwin' && !hotkey.isActive()) {
+      // registers the app in the Accessibility pane and shows the system prompt
+      systemPreferences.isTrustedAccessibilityClient(true)
+    }
+  }
 
   // warm services so the first dictation is fast
   if (status.binary && status.model) {
