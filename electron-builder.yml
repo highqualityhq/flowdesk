@@ -1,0 +1,20 @@
+appId: com.flowdesk.app
+productName: FlowDesk
+directories:
+  output: dist
+files:
+  - out/**
+extraResources:
+  - from: resources/bin/${platform}-${arch}
+    to: bin/${platform}-${arch}
+mac:
+  category: public.app-category.productivity
+  target: [dmg, zip]
+  extendInfo:
+    NSMicrophoneUsageDescription: FlowDesk records your voice while you hold the dictation hotkey, entirely on-device.
+    LSUIElement: true
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
